@@ -721,31 +721,42 @@
     </div>
 
     <script>
-        // === МУЗЫКА ===
+               // === МУЗЫКА ===
         (function() {
             const audio = document.getElementById('bgMusic');
             const hint = document.getElementById('soundHint');
-            let started = false;
+            let playing = false;
 
-            function startMusic() {
-                if (started) return;
-                audio.volume = 0.4;
-                const playPromise = audio.play();
-                if (playPromise !== undefined) {
-                    playPromise.then(() => {
-                        started = true;
+            audio.volume = 0.4;
+
+            function toggleMusic() {
+                if (playing) {
+                    audio.pause();
+                    playing = false;
+                    hint.classList.remove('hidden');
+                    hint.querySelector('span').textContent = 'Включить атмосферу';
+                } else {
+                    audio.play().then(() => {
+                        playing = true;
                         hint.classList.add('hidden');
-                    }).catch(() => {});
+                    }).catch(() => {
+                        // Браузер заблокировал — ничего не делаем
+                    });
                 }
             }
 
-            document.addEventListener('click', startMusic, { once: false });
-            document.addEventListener('touchstart', startMusic, { once: false });
-            document.addEventListener('keydown', startMusic, { once: false });
-
+            // Включаем/выключаем ТОЛЬКО по клику на кнопку
             hint.addEventListener('click', function(e) {
                 e.stopPropagation();
-                startMusic();
+                toggleMusic();
+            });
+
+            // Поддержка клавиатуры (Enter/Space) для доступности
+            hint.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleMusic();
+                }
             });
         })();
 
