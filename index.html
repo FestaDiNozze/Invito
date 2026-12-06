@@ -773,18 +773,18 @@
             formData.append('plusOneName', plusOne);
             formData.append('foodNotes', food);
 
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                        try {
+                await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
+                    mode: 'no-cors',                    // ключевое: не ждём читаемого ответа
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded'
                     },
                     body: formData.toString()
                 });
 
-                const result = await res.json();
-                if (result.result !== 'success') throw new Error('Ошибка сервера');
-
+                // При no-cors ответ непрозрачный (opaque), но если fetch не выбросил ошибку —
+                // значит, запрос ушёл. Считаем успехом.
                 statusEl.textContent = 'Спасибо! Ваш ответ отправлен.';
                 statusEl.classList.add('success');
                 form.reset();
