@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Свадьба</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #7b1e26;
+            --bg-light: #f5f0e6;
+            --text-gold: #e0b87a;
+            --text-white: #ffffff;
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-sans: 'Montserrat', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; min-height: 100%; }
+
+        body {
+            background-color: #1a1a1a;
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        /* === СНЕЖИНКИ === */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* === ФОН ЗА РАМКОЙ === */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -2;
+            background-image: url('images/phonk.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            opacity: 0.6;
+            filter: blur(2px);
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            z-index: -1;
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* === КОНТЕЙНЕР === */
+        .container {
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+            position: relative;
+            background-color: var(--bg-dark);
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            overflow: hidden;
+        }
+
+        h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; text-align: center; }
+        .section-title {
+            font-size: 28px; text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 10px; color: var(--text-white);
+        }
+        .section-subtitle {
+            font-family: var(--font-serif); font-style: italic; font-size: 22px;
+            color: var(--text-gold); text-align: center; margin-bottom: 20px;
+        }
+        p {
+            font-size: 13px; font-weight: 300; text-align: center;
+            margin-bottom: 10px; padding: 0 20px; letter-spacing: 0.5px;
+        }
+
+        /* === ИНДИКАТОР ЗВУКА === */
+        .sound-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 15px auto 0;
+            padding: 8px 16px;
+            border: 1px solid rgba(224, 184, 122, 0.5);
+            border-radius: 30px;
+            background-color: rgba(224, 184, 122, 0.08);
+            color: var(--text-gold);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: var(--font-sans);
+            animation: pulse-hint 2s infinite ease-in-out;
+            transition: opacity 0.4s;
+            user-select: none;
+        }
+        
+        .sound-hint svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        @keyframes pulse-hint {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(224, 184, 122, 0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(224, 184, 122, 0); }
+        }
+
+        /* === БЛОК 1: ПРИВЕТСТВИЕ === */
+        .hero {
+            padding: 40px 20px 20px; text-align: center; min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative;
+        }
+        .hero h1 { font-size: 32px; line-height: 1.1; margin-bottom: 20px; text-transform: uppercase; }
+        .hero h1 span { display: block; font-style: italic; text-transform: none; font-size: 38px; margin-top: 5px; color: var(--text-white); }
+        .hero-text { margin: 30px 0 20px; font-size: 14px; color: #e8e0d5; }
+
+        /* ВЕНЗЕЛЬ */
+        .hero-ornament { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px auto 10px; width: 70%; max-width: 260px; }
+        .hero-ornament::before, .hero-ornament::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--text-gold), transparent); opacity: 0.7; }
+        .hero-ornament svg { width: 40px; height: 24px; flex-shrink: 0; color: var(--text-gold); }
+
+        /* КАЛЕНДАРЬ */
+        .calendar-wrapper { margin-top: 10px; padding-bottom: 40px; }
+        .month-name { font-family: var(--font-serif); font-size: 24px; letter-spacing: 2px; margin-bottom: 10px; color: var(--text-gold); }
+        .year { font-family: var(--font-serif); font-size: 24px; color: var(--text-gold); margin-bottom: 15px; display: block; }
+        .week-days { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 10px; font-weight: 600; margin-bottom: 5px; color: #d1b8b8; opacity: 0.8; }
+        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; font-size: 16px; font-family: var(--font-serif); align-items: center; }
+        .days-grid span { display: flex; justify-content: center; align-items: center; height: 30px; width: 30px; margin: 0 auto; }
+
+        /* СЕРДЕЧКО */
+        .heart-date { position: relative; width: 40px; height: 40px; display: flex; justify-content: center; align-items: center; margin: 0 auto; }
+        .heart-date .heart-shape {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 38px; height: 34px; background-color: var(--bg-light);
+            -webkit-clip-path: path('M19 34 C 19 34, 0 22, 0 10 C 0 4, 4 0, 10 0 C 14 0, 17 2, 19 5 C 21 2, 24 0, 28 0 C 34 0, 38 4, 38 10 C 38 22, 19 34, 19 34 Z');
+            clip-path: path('M19 34 C 19 34, 0 22, 0 10 C 0 4, 4 0, 10 0 C 14 0, 17 2, 19 5 C 21 2, 24 0, 28 0 C 34 0, 38 4, 38 10 C 38 22, 19 34, 19 34 Z');
+        }
+        .heart-date .inner { position: relative; z-index: 2; color: var(--bg-dark); font-weight: 700; font-size: 15px; font-family: var(--font-serif); padding-bottom: 4px; }
+
+        /* === БЛОКИ-ГРАНИЦЫ (фоновая картинка напрямую) === */
+        .img-placeholder {
+            width: 100%;
+            height: 20px;
+            position: relative;
+            margin: 0;
+            border: none;
+            box-sizing: border-box;
+            display: block;
+            overflow: hidden;
+            pointer-events: none;
+            line-height: 0;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 120% 60%;
+        }
+
+        /* Красный → светлый.
+           Фон блока — СВЕТЛЫЙ (цвет следующей секции),
+           картинка — красная волна. */
+        .img-placeholder.border-dark-to-light {
+            background-image:
+                url('images/border-dark-wave.png'),
+                linear-gradient(to bottom,
+                    transparent 0%,
+                    transparent 55%,
+                    var(--bg-light) 50%,
+                    var(--bg-light) 100%);
+            background-size: 120% 60%, 100% 100%;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+        }
+
+        /* Светлый → красный.
+           Фон блока — КРАСНЫЙ (цвет следующей секции),
+           картинка — светлая волна. */
+       .img-placeholder.border-light-to-dark {
+            background-image:
+                url('images/border-light-wave.png'),
+                linear-gradient(to top,
+                    transparent 0%,
+                    transparent 55%,
+                    var(--bg-light) 50%,
+                    var(--bg-light) 100%);
+            background-size: 120% 60%, 100% 100%;
+            background-position: center, center;
+            background-repeat: no-repeat, no-repeat;
+        }
+
+        @media (min-width: 768px) {
+            .img-placeholder {
+                height: 50px;
+            }
+        }
+
+        /* === МЕСТО ПРОВЕДЕНИЯ === */
+        .location-section { background-color: var(--bg-light); color: var(--bg-dark); padding: 20px 20px 50px; text-align: center; position: relative; }
+        .location-section .section-title { color: var(--bg-dark); margin-bottom: 15px; }
+        .location-section h3 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 5px; font-style: italic; }
+        .location-section p { color: var(--bg-dark); font-size: 12px; line-height: 1.4; }
+
+        /* === ВИНИЛ === */
+        .vinyl-container {
+            margin: 30px auto 0; width: 200px; height: 200px;
+            position: relative; display: flex; justify-content: center; align-items: center;
+        }
+        .vinyl-svg { width: 100%; height: 100%; animation: spin 10s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* === ПРОГРАММА === */
+        .schedule-section { background-color: var(--bg-dark); padding: 20px 20px 40px; position: relative; overflow: hidden; }
+        .schedule-section .section-title { margin-bottom: 40px; }
+        .timeline-item { display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; position: relative; z-index: 2; }
+        .time { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 5px; color: var(--text-gold); }
+        .event-title { font-family: var(--font-serif); font-style: italic; font-size: 18px; margin-bottom: 5px; }
+        .event-desc { font-size: 11px; opacity: 0.8; text-align: center; max-width: 250px; }
+        .separator-line { width: 1px; height: 40px; background-color: rgba(255,255,255,0.3); margin: 0 auto 20px; }
+
+        /* === ПОЛЯ ДЛЯ ДЕКОРА В ПРОГРАММЕ (увеличены) === */
+               /* === ПОЛЯ ДЛЯ ДЕКОРА В ПРОГРАММЕ (картинка через background-image) === */
+        .decor-placeholder {
+            position: absolute;
+            z-index: 1;
+            border: none;              /* пунктир больше не нужен */
+            border-radius: 8px;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;  /* картинка вписывается целиком, без искажений */
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+
+        /* Убираем подпись — картинка уже вставлена */
+        .decor-placeholder::after { content: none; }
+
+        .decor-placeholder.glass {
+            right: 1px;
+            top: 17%;
+            width: 200px;
+            height: 230px;
+            background-image: url('images/Candles.png');
+        }
+
+        .decor-placeholder.cutlery {
+            left: 15px;
+            top: 42%;
+            width: 200px;
+            height: 260px;
+            background-image: url('images/martini_glasses.png');
+        }
+
+        .decor-placeholder.cake {
+            right: 0px;
+            bottom: 5%;
+            width: 200px;
+            height: 210px;
+            background-image: url('images/Cake.png');
+        }
+
+        /* === ДРЕСС-КОД === */
+        .dresscode-section { background-color: var(--bg-light); color: var(--bg-dark); padding: 20px 20px 60px; text-align: center; position: relative; }
+        .dresscode-section .section-title { color: var(--bg-dark); margin-bottom: 15px; }
+        .dresscode-section p { color: var(--bg-dark); margin-bottom: 25px; font-size: 13px; }
+
+        /* === ПОЛЕ ДЛЯ ПАЛИТРЫ (увеличено) === */
+        .palette-placeholder {
+            margin: 25px auto;
+            width: 100%;
+            max-width: 420px;
+            min-height: 80px;
+            border: 1px dashed rgba(123, 30, 38, 0.4);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(123, 30, 38, 0.5);
+            font-size: 11px;
+            font-family: var(--font-sans);
+            text-align: center;
+            padding: 10px;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .palette-placeholder img {
+            width: 100%; height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .palette-placeholder:has(img) { border: none; }
+
+        /* === ПОЖЕЛАНИЯ === */
+        .wishes-section { background-color: var(--bg-dark); padding: 40px 20px 80px; text-align: center; position: relative; min-height: 50vh; }
+        .wishes-section .section-title { margin-bottom: 30px; }
+        .wishes-list { max-width: 340px; margin: 0 auto; }
+        .wish-item { display: flex; flex-direction: column; align-items: center; margin-bottom: 30px; padding: 0 10px; }
+        .wish-item:last-child { margin-bottom: 0; }
+        .wish-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; width: 100%; }
+        .wish-divider::before, .wish-divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--text-gold), transparent); opacity: 0.6; }
+        .wish-icon { width: 28px; height: 28px; flex-shrink: 0; color: var(--text-gold); opacity: 0.9; }
+        .wish-icon svg { width: 100%; height: 100%; display: block; }
+        .wish-title { font-family: var(--font-serif); font-style: italic; font-size: 19px; color: var(--text-gold); margin-bottom: 8px; letter-spacing: 0.5px; }
+        .wish-text { font-size: 12px; line-height: 1.7; color: #e8e0d5; font-weight: 300; margin: 0; padding: 0; }
+        .wish-text strong { font-weight: 500; color: #ffffff; }
+        .footer-note { margin-top: 40px; opacity: 0.6; font-size: 10px; font-style: italic; font-family: var(--font-serif); color: var(--text-gold); }
+
+        /* === ОПРОСНИК === */
+        .rsvp-section {
+            background-color: var(--bg-light);
+            color: var(--bg-dark);
+            padding: 40px 20px 50px;
+            text-align: center;
+            position: relative;
+        }
+        .rsvp-section .section-title { color: var(--bg-dark); margin-bottom: 10px; }
+        .rsvp-section .section-subtitle { color: var(--bg-dark); font-family: var(--font-serif); font-style: italic; font-size: 18px; margin-bottom: 25px; opacity: 0.8; }
+        .rsvp-form { max-width: 340px; margin: 0 auto; text-align: left; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--bg-dark);
+            opacity: 0.7;
+            margin-bottom: 6px;
+            font-family: var(--font-sans);
+        }
+        .form-group input[type="text"],
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(123, 30, 38, 0.3);
+            border-radius: 6px;
+            background-color: rgba(255,255,255,0.5);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            color: var(--bg-dark);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus { border-color: var(--bg-dark); }
+        .form-group textarea { resize: vertical; min-height: 60px; }
+
+        .radio-group { display: flex; flex-direction: column; gap: 10px; }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--bg-dark);
+            padding: 8px 12px;
+            border: 1px solid rgba(123, 30, 38, 0.2);
+            border-radius: 6px;
+            background-color: rgba(255,255,255,0.3);
+            transition: all 0.2s;
+        }
+        .radio-option:hover { background-color: rgba(255,255,255,0.6); }
+        .radio-option input[type="radio"] { accent-color: var(--bg-dark); width: 16px; height: 16px; cursor: pointer; }
+        .radio-option.checked { border-color: var(--bg-dark); background-color: rgba(123, 30, 38, 0.08); }
+
+        .rsvp-submit {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background-color: var(--bg-dark);
+            color: var(--bg-light);
+            border: none;
+            border-radius: 6px;
+            font-family: var(--font-sans);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .rsvp-submit:hover { opacity: 0.85; }
+        .rsvp-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .rsvp-status { margin-top: 15px; font-size: 12px; text-align: center; min-height: 18px; font-family: var(--font-sans); }
+        .rsvp-status.success { color: #2e6b3e; }
+        .rsvp-status.error { color: #a12a2a; }
+
+        /* === КОНТАКТЫ === */
+        .contacts-section { background-color: var(--bg-dark); color: var(--bg-light); padding: 40px 20px 60px; text-align: center; position: relative; }
+        .contacts-section .section-title { color: var(--bg-light); margin-bottom: 10px; }
+        .contacts-section .section-subtitle { color: var(--bg-light); font-family: var(--font-serif); font-style: italic; font-size: 18px; margin-bottom: 25px; opacity: 0.8; }
+        .contacts-card {
+            max-width: 320px; margin: 0 auto;
+            border: 1px solid rgba(123, 30, 38, 0.25); border-radius: 10px;
+            padding: 25px 20px; background-color: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 10px rgba(123, 30, 38, 0.3);
+        }
+        .contact-item { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin-bottom: 15px; text-align: left; }
+        .contact-item:last-child { margin-bottom: 0; }
+        .contact-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--bg-dark); opacity: 0.75; }
+        .contact-icon svg { width: 100%; height: 100%; display: block; }
+        .contact-info { font-size: 13px; line-height: 1.4; color: var(--bg-dark); }
+        .contact-info .contact-label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; opacity: 1; margin-bottom: 2px; font-family: var(--font-sans); }
+        .contact-info .contact-value { font-weight: 500; font-family: var(--font-sans); }
+        .contact-divider { height: 1px; background: linear-gradient(to right, transparent, rgba(123, 30, 38, 0.3), transparent); margin: 15px 0; }
+        .contacts-footer { margin-top: 25px; font-size: 11px; font-family: var(--font-serif); font-style: italic; color: var(--bg-light); opacity: 0.7; }
+
+        /* === КОПИРАЙТ ПЕСНИ === */
+        .song-credit {
+            margin-top: 30px;
+            padding: 0 20px 10px;
+            text-align: center;
+            font-family: var(--font-sans);
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            color: var(--bg-light);
+            opacity: 0.45;
+            line-height: 1.5;
+        }
+        .song-credit a { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(123,30,38,0.3); }
+
+        /* === АДАПТИВ ПОД КОМПЬЮТЕР === */
+        @media (min-width: 768px) {
+            body { padding: 40px 0; }
+            .container { max-width: 560px; }
+            .img-placeholder { height: 60px; }
+            p { font-size: 15px; padding: 0 30px; }
+            .hero-text { font-size: 16px; }
+            .hero h1 { font-size: 38px; }
+            .hero h1 span { font-size: 46px; }
+            .month-name, .year { font-size: 28px; }
+            .week-days { font-size: 12px; }
+            .days-grid { font-size: 19px; }
+            .days-grid span { height: 36px; width: 36px; }
+            .heart-date { width: 46px; height: 46px; }
+            .heart-date .heart-shape { width: 44px; height: 40px; }
+            .heart-date .inner { font-size: 17px; }
+            .section-title { font-size: 34px; letter-spacing: 1.5px; }
+            .section-subtitle { font-size: 26px; }
+            .location-section h3 { font-size: 26px; }
+            .location-section p { font-size: 14px; }
+            .vinyl-container { width: 240px; height: 240px; }
+            .time { font-size: 24px; }
+            .event-title { font-size: 22px; }
+            .event-desc { font-size: 13px; max-width: 300px; }
+            .dresscode-section p { font-size: 15px; }
+            .wish-title { font-size: 23px; }
+            .wish-text { font-size: 14px; }
+            .wish-icon { width: 32px; height: 32px; }
+            .footer-note { font-size: 12px; }
+            .rsvp-form { max-width: 400px; }
+            .form-group label { font-size: 12px; }
+            .form-group input[type="text"],
+            .form-group textarea { font-size: 15px; padding: 12px 14px; }
+            .radio-option { font-size: 15px; padding: 10px 14px; }
+            .rsvp-submit { font-size: 15px; padding: 16px; }
+            .rsvp-status { font-size: 13px; }
+            .contacts-card { max-width: 380px; padding: 30px 26px; }
+            .contact-info { font-size: 15px; }
+            .contact-info .contact-label { font-size: 11px; }
+            .contact-icon { width: 26px; height: 26px; }
+            .contacts-footer { font-size: 13px; }
+            .song-credit { font-size: 10px; }
+            .sound-hint { font-size: 12px; padding: 10px 20px; }
+        }
+
+        @media (min-width: 1200px) {
+            .container { max-width: 600px; }
+        }
+
+        /* === МОБИЛЬНЫЙ АДАПТИВ === */
+        @media (max-width: 480px) {
+            body { padding: 10px 0; }
+            .container { max-width: 100%; border-left: none; border-right: none; }
+            .hero h1 { font-size: 26px; }
+            .hero h1 span { font-size: 30px; }
+            .days-grid { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- СНЕЖИНКИ -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- АУДИО: замените music.mp3 на свой файл -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="The Everly Brothers - All I Have to Do Is Dream.mp3" type="audio/mpeg">
+        Ваш браузер не поддерживает аудио.
+    </audio>
+
+    <div class="container">
+        <!-- 1. Приветствие -->
+        <section class="hero">
+            <div>
+                <h1>Дорогие наши<br><span>родные и близкие!</span></h1>
+                <div class="hero-text">
+                    <p>Мы начинаем новую главу нашей истории — создаём свою семью и хотим разделить с Вами этот особенный день — </p>
+                    <p style="font-family: var(--font-serif); font-style: italic; font-size: 25px; margin: 10px 0; color: var(--text-gold);">ДЕНЬ СВАДЬБЫ!</p>
+                    <p>Будем счастливы видеть Вас рядом, чтобы вместе наполнить его любовью, смехом и самыми тёплыми воспоминаниями</p>
+                </div>
+
+                <div class="sound-hint" id="soundHint" role="button" tabindex="0" aria-label="Включить музыку">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                    <span>Включить атмосферу</span>
+                </div>
+                
+            </div>
+            <div class="calendar-wrapper">
+                <div style="display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-bottom: 5px;">
+                    <span class="month-name">ЯНВАРЬ</span>
+                </div>
+                <span class="year">2027</span>
+                <div class="week-days">
+                    <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+                </div>
+                <div class="days-grid">
+                    <span>25</span><span>26</span><span>27</span><span>28</span><span>29</span>
+                    <span class="heart-date"><div class="heart-shape"></div><div class="inner">30</div></span>
+                    <span>31</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Граница тёмный → светлый (картинка) -->
+        <div class="img-placeholder border-dark-to-light"></div>
+
+        <!-- 2. Место проведения -->
+        <section class="location-section">
+            <h2 class="section-title">МЕСТО ПРОВЕДЕНИЯ<br></h2>
+            <h3>Банкетный зал CAFE 51</h3>
+            <p>г. Екатеринбург,<br>ул. Восточная, д.51, 9 этаж,<br></p>
+
+            <div class="vinyl-container">
+                <svg class="vinyl-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="100" cy="100" r="90" fill="#222" stroke="#333" stroke-width="2"/>
+                    <circle cx="100" cy="100" r="80" fill="none" stroke="#333" stroke-width="1"/>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#333" stroke-width="1"/>
+                    <circle cx="100" cy="100" r="60" fill="none" stroke="#333" stroke-width="1"/>
+                    <circle cx="100" cy="100" r="50" fill="none" stroke="#333" stroke-width="1"/>
+                    <path d="M 100 10 A 90 90 0 0 1 190 100" fill="none" stroke="#444" stroke-width="5" opacity="0.3"/>
+                    <circle cx="100" cy="100" r="35" fill="#e8b4b8"/>
+                    <path d="M 100 115 C 70 95, 80 80, 100 90 C 120 80, 130 95, 100 115" fill="#d67b83" />
+                    <circle cx="100" cy="100" r="3" fill="#333"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Граница светлый → тёмный (картинка) -->
+        <div class="img-placeholder border-light-to-dark"></div>
+
+        <!-- 3. Программа -->
+        <section class="schedule-section">
+            <h2 class="section-title">ПРОГРАММА ДНЯ</h2>
+            <div class="decor-placeholder glass" data-label="Место для бокала"></div>
+            <div class="decor-placeholder cutlery" data-label="Место для приборов"></div>
+            <div class="decor-placeholder cake" data-label="Место для торта"></div>
+            <div class="timeline-item"><div class="time">15:30</div><div class="event-title">Сбор гостей</div><div class="event-desc">Встречаемся, знакомимся, наслаждаемся легкими напитками</div></div>
+            <div class="separator-line"></div>
+            <div class="timeline-item"><div class="time">16:00</div><div class="event-title">Выездная церемония</div><div class="event-desc">Тепло и трогательно: не будем сдерживать слез радости</div></div>
+            <div class="separator-line"></div>
+            <div class="timeline-item"><div class="time">17:00</div><div class="event-title">Начало банкета</div><div class="event-desc">Чудесная атмосфера в кругу самых близких</div></div>
+            <div class="separator-line"></div>
+            <div class="timeline-item"><div class="time">23:00</div><div class="event-title">Праздничный торт</div><div class="event-desc">Сладкий финал нашего особенного дня</div></div>
+        </section>
+
+        <!-- Граница тёмный → светлый (картинка) -->
+         <div class="img-placeholder border-dark-to-light"></div>
+
+        <!-- 4. Дресс-код -->
+        <section class="dresscode-section">
+            <h2 class="section-title">ДРЕСС-КОД</h2>
+            <p>Мы будем рады, если при выборе нарядов Вы отдадите предпочтение представленым оттенкам.</p>
+            <div class="palette-placeholder"><img src="images/Colours.png"></div>
+        </section>
+
+        <!-- Граница светлый → тёмный (картинка) -->
+        <div class="img-placeholder border-light-to-dark"></div>
+
+        <!-- 5. Пожелания -->
+        <section class="wishes-section">
+            <h2 class="section-title">ПОЖЕЛАНИЯ</h2>
+            <div class="wishes-list">
+                <div class="wish-item">
+                    <div class="wish-divider"><span class="wish-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span></div>
+                    <div class="wish-title">Формат праздника</div>
+                    <p class="wish-text">Просим оставить детей в надежных руках на вечер нашего торжества, так как формат мероприятия не предполагает детской зоны и аниматоров.</p>
+                </div>
+                <div class="wish-item">
+                    <div class="wish-divider"><span class="wish-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M12 8v13"/><path d="M12 8c-2 0-3.5-1.5-3.5-3S10 2 12 4c2-2 3.5-1 3.5 1S14 8 12 8z"/></svg></span></div>
+                    <div class="wish-title">О подарках</div>
+                    <p class="wish-text">Мы очень ценим Вашу заботу и внимание и будем рады любому подарку! Не важно, в какой конверт Вы его упакуете.</p>
+                </div>
+                <div class="wish-item">
+                    <div class="wish-divider"><span class="wish-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 8a3 3 0 0 1-6 0L8 3z"/><path d="M12 14v7"/><path d="M9 21h6"/></svg></span></div>
+                    <div class="wish-title">О цветах</div>
+                    <p class="wish-text">Приятным коплиментом для нас будет, если вместо цветов Вы решите подарить бутылку хорошего алкоголя для нашего домашнего мини-бара.</p>
+                </div>
+            </div>
+            <p class="footer-note">С любовью, Егор и Таня</p>
+        </section>
+
+        <!-- Граница тёмный → светлый (картинка) -->
+        <div class="img-placeholder border-dark-to-light"></div>
+
+        <!-- 6. ОПРОСНИК RSVP -->
+        <section class="rsvp-section">
+            <h2 class="section-title">Анкета</h2>
+            <p class="section-subtitle">пожалуйста, подтвердите своё присутствие</p>
+
+            <form class="rsvp-form" id="rsvpForm">
+                <div class="form-group">
+                    <label for="guestName">Ваше имя и фамилия</label>
+                    <input type="text" id="guestName" name="guestName" placeholder="Иван Иванов" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Сможете ли Вы прийти?</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="attendance" value="Приду один(а)" required>
+                            <span>Приду один(а)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="attendance" value="Приду с +1">
+                            <span>Приду со спутником(цей)</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="attendance" value="Не смогу прийти">
+                            <span>К сожалению, не смогу прийти</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="plusOneGroup" style="display:none;">
+                    <label for="plusOneName">Имя Вашего спутника</label>
+                    <input type="text" id="plusOneName" name="plusOneName" placeholder="Имя гостя">
+                </div>
+
+                <div class="form-group">
+                    <label for="foodNotes">Есть ли у Вас аллергии?</label>
+                    <textarea id="foodNotes" name="foodNotes" placeholder="Например: аллергия на орехи"></textarea>
+                </div>
+
+                <button type="submit" class="rsvp-submit" id="rsvpSubmit">Отправить ответ</button>
+                <div class="rsvp-status" id="rsvpStatus"></div>
+            </form>
+        </section>
+        
+  <!-- Граница светлый → тёмный (картинка) -->
+        <div class="img-placeholder border-light-to-dark"></div>
+
+        <!-- 7. Контакты -->
+        <section class="contacts-section">
+            <h2 class="section-title">КОНТАКТЫ</h2>
+            <p class="section-subtitle">По любым вопросам, связанным с организацией, обращайтесь к нашему организатору Элле.</p>
+            <div class="contacts-card">
+                <div class="contact-item">
+                    <span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                    <div class="contact-info"><span class="contact-label">Телефон</span><span class="contact-value">+7 (965) 506-18-42</span></div>
+                </div>
+                <div class="contact-divider"></div>
+                <div class="contact-item">
+                    <span class="contact-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+                    <div class="contact-info"><span class="contact-label">ВК</span><span class="contact-value">vk.ru/antonella2007</span></div>
+                </div>
+            </div>
+            
+        </section>
+
+
+        <!-- Копирайт песни -->
+        <p class="song-credit">
+            Музыкальное сопровождение: The Everly Brothers — «All I Have to Do Is Dream»<br>
+            <span style="opacity:0.6;">(используется в ознакомительных целях)</span>
+        </p>
+    </div>
+
+    <script>
+        // === МУЗЫКА ===
+        (function() {
+            const audio = document.getElementById('bgMusic');
+            const hint = document.getElementById('soundHint');
+            let started = false;
+
+            function startMusic() {
+                if (started) return;
+                audio.volume = 0.4;
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        started = true;
+                        hint.classList.add('hidden');
+                    }).catch(() => {});
+                }
+            }
+
+            document.addEventListener('click', startMusic, { once: false });
+            document.addEventListener('touchstart', startMusic, { once: false });
+            document.addEventListener('keydown', startMusic, { once: false });
+
+            hint.addEventListener('click', function(e) {
+                e.stopPropagation();
+                startMusic();
+            });
+        })();
+
+               // === ОПРОСНИК RSVP (Google Apps Script) ===
+        // Вставьте сюда URL вашего веб-приложения из Шага 3
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC-cJ1nWRItXaCtD-F6et7-Q0oAkM0mp33XZ7sWpAy1WRS4GjgNYI6dI_EIDY7zxlmRA/exec';
+
+        const form = document.getElementById('rsvpForm');
+        const submitBtn = document.getElementById('rsvpSubmit');
+        const statusEl = document.getElementById('rsvpStatus');
+        const plusOneGroup = document.getElementById('plusOneGroup');
+        const plusOneInput = document.getElementById('plusOneName');
+
+        document.querySelectorAll('input[name="attendance"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('checked'));
+                e.target.closest('.radio-option').classList.add('checked');
+                plusOneGroup.style.display = (e.target.value === 'Приду с +1') ? 'block' : 'none';
+                if (e.target.value !== 'Приду с +1') plusOneInput.value = '';
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            statusEl.textContent = '';
+            statusEl.className = 'rsvp-status';
+
+            const name = document.getElementById('guestName').value.trim();
+            const attendance = document.querySelector('input[name="attendance"]:checked');
+            const plusOne = plusOneInput.value.trim();
+            const food = document.getElementById('foodNotes').value.trim();
+
+            if (!name) { statusEl.textContent = 'Пожалуйста, укажите имя.'; statusEl.classList.add('error'); return; }
+            if (!attendance) { statusEl.textContent = 'Пожалуйста, выберите вариант ответа.'; statusEl.classList.add('error'); return; }
+
+            // Проверка, что URL настроен
+            if (GOOGLE_SCRIPT_URL.includes('ВАШ_ID')) {
+                statusEl.textContent = 'Форма не настроена. Обратитесь к организатору.';
+                statusEl.classList.add('error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            // Собираем данные для отправки
+            const formData = new URLSearchParams();
+            formData.append('guestName', name);
+            formData.append('attendance', attendance.value);
+            formData.append('plusOneName', plusOne);
+            formData.append('foodNotes', food);
+
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData.toString()
+                });
+
+                const result = await res.json();
+                if (result.result !== 'success') throw new Error('Ошибка сервера');
+
+                statusEl.textContent = 'Спасибо! Ваш ответ отправлен.';
+                statusEl.classList.add('success');
+                form.reset();
+                document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('checked'));
+                plusOneGroup.style.display = 'none';
+            } catch (err) {
+                statusEl.textContent = 'Не удалось отправить. Попробуйте позже или напишите нам напрямую.';
+                statusEl.classList.add('error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить ответ';
+            }
+        });
+
+        // === СНЕЖИНКИ ===
+        (function() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let W, H;
+            let snowflakes = [];
+
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            const isMobile = window.innerWidth < 600;
+            const COUNT = isMobile ? 35 : 70;
+
+            function createFlake() {
+                return {
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    r: Math.random() * 2.5 + 1,
+                    speed: Math.random() * 0.4 + 0.15,
+                    drift: Math.random() * 0.6 - 0.3,
+                    phase: Math.random() * Math.PI * 2,
+                    phaseSpeed: Math.random() * 0.01 + 0.005,
+                    opacity: Math.random() * 0.6 + 0.3
+                };
+            }
+
+            for (let i = 0; i < COUNT; i++) snowflakes.push(createFlake());
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+
+                for (let i = 0; i < snowflakes.length; i++) {
+                    const f = snowflakes[i];
+                    f.y += f.speed;
+                    f.phase += f.phaseSpeed;
+                    const x = f.x + Math.sin(f.phase) * 15;
+
+                    if (f.y > H + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * W;
+                        f.phase = Math.random() * Math.PI * 2;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+        })();
+    </script>
+</body>
+</html>
