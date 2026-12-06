@@ -729,22 +729,18 @@
 
             audio.volume = 0.4;
 
-            function toggleMusic() {
-                if (playing) {
-                    audio.pause();
-                    playing = false;
-                    hint.classList.remove('hidden');
-                    hint.querySelector('span').textContent = 'Включить атмосферу';
-                } else {
-                    audio.play().then(() => {
-                        playing = true;
-                        hint.classList.add('hidden');
-                    }).catch(() => {
-                        // Браузер заблокировал — ничего не делаем
-                    });
-                }
-            }
-
+           function toggleMusic() {
+    if (playing) {
+        audio.pause();
+        playing = false;
+        hint.querySelector('span').textContent = 'Включить атмосферу';
+    } else {
+        audio.play().then(() => {
+            playing = true;
+            hint.querySelector('span').textContent = 'Выключить музыку';
+        }).catch(() => {});
+    }
+}
             // Включаем/выключаем ТОЛЬКО по клику на кнопку
             hint.addEventListener('click', function(e) {
                 e.stopPropagation();
