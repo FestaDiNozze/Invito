@@ -627,7 +627,8 @@
             <h2 class="section-title">Анкета</h2>
             <p class="section-subtitle">пожалуйста, подтвердите своё присутствие</p>
 
-            <form class="rsvp-form" id="rsvpForm">
+            <form class="rsvp-form" id="rsvpForm" method="POST" target="hidden_iframe" action="https://script.google.com/macros/s/AKfycbzC-cJ1nWRItXaCtD-F6et7-Q0oAkM0mp33XZ7sWpAy1WRS4GjgNYI6dI_EIDY7zxlmRA/exec">
+                <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;" onload="if(submitted) { onFormSuccess(); }"></iframe>
                 <div class="form-group">
                     <label for="guestName">Ваше имя и фамилия</label>
                     <input type="text" id="guestName" name="guestName" placeholder="Иван Иванов" required>
@@ -724,16 +725,20 @@
             });
         })();
 
-               // === ОПРОСНИК RSVP (Google Apps Script) ===
-        // Вставьте сюда URL вашего веб-приложения из Шага 3
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC-cJ1nWRItXaCtD-F6et7-Q0oAkM0mp33XZ7sWpAy1WRS4GjgNYI6dI_EIDY7zxlmRA/exec';
-
+        // === ОПРОСНИК RSVP (через скрытый iframe) ===
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzC-cJ1nWRItXaCtD-F6et7-Q0oAkM0mp33XZ7sWpAy1WRS4GjgNYI6dI_EIDY7zxlmRA/exec'; // тот же URL
         const form = document.getElementById('rsvpForm');
         const submitBtn = document.getElementById('rsvpSubmit');
         const statusEl = document.getElementById('rsvpStatus');
         const plusOneGroup = document.getElementById('plusOneGroup');
         const plusOneInput = document.getElementById('plusOneName');
 
+        let submitted = false;
+
+        // Устанавливаем action формы
+        form.action = GOOGLE_SCRIPT_URL;
+
+        // Обработка выбора "с +1"
         document.querySelectorAll('input[name="attendance"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('checked'));
@@ -743,60 +748,46 @@
             });
         });
 
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+        // Функция, которая вызовется, когда iframe загрузится после отправки
+        function onFormSuccess() {
+            if (!submitted) return;
+            submitted = false;
+
+            statusEl.textContent = 'Спасибо! Ваш ответ отправлен.';
+            statusEl.classList.add('success');
+
+            form.reset();
+            document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('checked'));
+            plusOneGroup.style.display = 'none';
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Отправить ответ';
+        }
+
+        // Перехватываем отправку, чтобы показать "Отправка..."
+        form.addEventListener('submit', (e) => {
             statusEl.textContent = '';
             statusEl.className = 'rsvp-status';
 
             const name = document.getElementById('guestName').value.trim();
             const attendance = document.querySelector('input[name="attendance"]:checked');
-            const plusOne = plusOneInput.value.trim();
-            const food = document.getElementById('foodNotes').value.trim();
 
-            if (!name) { statusEl.textContent = 'Пожалуйста, укажите имя.'; statusEl.classList.add('error'); return; }
-            if (!attendance) { statusEl.textContent = 'Пожалуйста, выберите вариант ответа.'; statusEl.classList.add('error'); return; }
-
-            // Проверка, что URL настроен
-            if (GOOGLE_SCRIPT_URL.includes('ВАШ_ID')) {
-                statusEl.textContent = 'Форма не настроена. Обратитесь к организатору.';
+            if (!name) {
+                e.preventDefault();
+                statusEl.textContent = 'Пожалуйста, укажите имя.';
+                statusEl.classList.add('error');
+                return;
+            }
+            if (!attendance) {
+                e.preventDefault();
+                statusEl.textContent = 'Пожалуйста, выберите вариант ответа.';
                 statusEl.classList.add('error');
                 return;
             }
 
+            submitted = true;
             submitBtn.disabled = true;
             submitBtn.textContent = 'Отправка...';
-
-            // Собираем данные для отправки
-            const formData = new URLSearchParams();
-            formData.append('guestName', name);
-            formData.append('attendance', attendance.value);
-            formData.append('plusOneName', plusOne);
-            formData.append('foodNotes', food);
-
-                        try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',                    // ключевое: не ждём читаемого ответа
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: formData.toString()
-                });
-
-                // При no-cors ответ непрозрачный (opaque), но если fetch не выбросил ошибку —
-                // значит, запрос ушёл. Считаем успехом.
-                statusEl.textContent = 'Спасибо! Ваш ответ отправлен.';
-                statusEl.classList.add('success');
-                form.reset();
-                document.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('checked'));
-                plusOneGroup.style.display = 'none';
-            } catch (err) {
-                statusEl.textContent = 'Не удалось отправить. Попробуйте позже или напишите нам напрямую.';
-                statusEl.classList.add('error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Отправить ответ';
-            }
         });
 
         // === СНЕЖИНКИ ===
