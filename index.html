@@ -125,7 +125,7 @@
         /* === БЛОК 1: ПРИВЕТСТВИЕ === */
         .hero {
             padding: 40px 20px 20px;
-            /* text-align: center; */
+            text-align: center;
             min-height: 100vh;
             display: flex; flex-direction: column; justify-content: space-between;
             /* position: relative; */
@@ -253,7 +253,7 @@
         .decor-placeholder::after { content: none; }
 
             .decor-placeholder.glass {
-            right: -20px;
+            right: -30px;
             top: 17%;
             width: 160px;
             height: 190px;
@@ -275,12 +275,14 @@
         }
 
         .decor-placeholder.cake {
-            right: -20px;
+            right: -25px;
             bottom: 12%;
             width: 160px;
             height: 170px;
             background-image: url('images/Cake.png');
-                filter: brightness(0.9); 
+                filter: brightness(0.9);
+                transform: rotate(5deg); 
+                transform-origin: center center;
         }
 
         /* === ДРЕСС-КОД === */
